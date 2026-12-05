@@ -42,9 +42,5 @@ export const makeUser = (
   };
 };
 
-/** How the app shows a user in the assign dialog and the "Shared with" list. */
-export const userLabel = (user: TestUser) =>
-  user.displayName ? `${user.displayName} (@${user.username})` : `@${user.username}`;
-
 /** The name the profile page's heading shows. */
 export const shownName = (user: TestUser) => user.displayName ?? user.username;

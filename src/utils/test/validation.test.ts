@@ -1,15 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MAX_TAGS,
   hasErrors,
-  normalizeTags,
   validateContent,
-  validateMemo,
-  validateTag,
-  validateTags,
+  validateItem,
   validateTitle,
-  copyTitle,
-  MAX_TITLE_LENGTH,
   validateDisplayName,
   validateEmail,
   validateLogin,
@@ -165,41 +159,13 @@ describe('hasErrors', () => {
   });
 });
 
-describe('normalizeTags', () => {
-  it('trims, lowercases and de-duplicates, dropping empty tags', () => {
-    expect(normalizeTags([' Home ', 'home', 'WORK', '', '  '])).toEqual(['home', 'work']);
-  });
-});
-
-describe('validateTag', () => {
-  it.each(['a', 'home', 'to-do', 'v1_2', 'A'.repeat(32)])('accepts %s', (tag) => {
-    expect(validateTag(tag)).toBeUndefined();
-  });
-
-  it.each(['', '-start', '_start', 'has space', 'ąę', 'a'.repeat(33)])('rejects "%s"', (tag) => {
-    expect(validateTag(tag)).toMatch(/^Tags may only contain/);
-  });
-});
-
-describe('validateTags', () => {
-  it(`allows up to ${MAX_TAGS} valid tags`, () => {
-    expect(validateTags([])).toBeUndefined();
-    expect(validateTags(Array.from({ length: MAX_TAGS }, (_, i) => `t${i}`))).toBeUndefined();
-  });
-
-  it('rejects too many tags or an invalid one', () => {
-    expect(validateTags(Array.from({ length: MAX_TAGS + 1 }, (_, i) => `t${i}`))).toBe(
-      'Please provide at most 10 tags',
-    );
-    expect(validateTags(['ok', 'not ok'])).toMatch(/^Tags may only contain/);
-  });
-});
-
 describe('validateTitle and validateContent', () => {
   it.each([
     ['ab', 'Please provide a title that is at least 3 characters long'],
     ['  ab  ', 'Please provide a title that is at least 3 characters long'],
     ['a'.repeat(129), 'Please provide a title that is at most 128 characters long'],
+    // Saved trimmed, so spaces around the title don't count towards the limit.
+    [` ${'a'.repeat(128)} `, undefined],
     ['abc', undefined],
     ['a'.repeat(128), undefined],
   ])('title %s -> %s', (title, message) => {
@@ -208,7 +174,10 @@ describe('validateTitle and validateContent', () => {
 
   it.each([
     ['ab', 'Please provide content that is at least 3 characters long'],
+    ['  ab  ', 'Please provide content that is at least 3 characters long'],
     ['a'.repeat(10001), 'Please provide content that is at most 10000 characters long'],
+    // Saved trimmed, so a line break at the end doesn't count either.
+    ['a'.repeat(10000) + '\n', undefined],
     ['abc', undefined],
     ['a'.repeat(10000), undefined],
   ])('content of length %#', (content, message) => {
@@ -216,45 +185,12 @@ describe('validateTitle and validateContent', () => {
   });
 });
 
-describe('validateMemo', () => {
+describe('validateItem', () => {
   it('reports each invalid field', () => {
-    expect(validateMemo({ title: 'Plan', content: 'Things to do', tags: ['home'] })).toEqual({});
-    expect(validateMemo({ title: '', content: '', tags: ['bad tag'] })).toEqual({
-      title: expect.stringMatching(/title/),
-      content: expect.stringMatching(/content/),
-      tags: expect.stringMatching(/^Tags may only contain/),
+    expect(validateItem({ title: 'Plan', content: 'Things to do' })).toEqual({});
+    expect(validateItem({ title: '', content: 'ab' })).toEqual({
+      title: 'Please provide a title that is at least 3 characters long',
+      content: 'Please provide content that is at least 3 characters long',
     });
-  });
-});
-
-describe('copyTitle', () => {
-  it('adds “(copy)” to the trimmed title', () => {
-    expect(copyTitle('  Groceries ')).toBe('Groceries (copy)');
-  });
-
-  it('shortens a title that leaves no room, staying within the limit', () => {
-    const copy = copyTitle('a'.repeat(MAX_TITLE_LENGTH));
-
-    expect(copy).toBe(`${'a'.repeat(MAX_TITLE_LENGTH - 7)} (copy)`);
-    expect(validateTitle(copy)).toBeUndefined();
-  });
-
-  it('keeps a title that just fits whole', () => {
-    const title = 'a'.repeat(MAX_TITLE_LENGTH - 7);
-
-    expect(copyTitle(title)).toBe(`${title} (copy)`);
-  });
-
-  it('drops a space left at the end by shortening', () => {
-    const title = `${'a'.repeat(MAX_TITLE_LENGTH - 8)} ${'b'.repeat(10)}`;
-
-    expect(copyTitle(title)).toBe(`${'a'.repeat(MAX_TITLE_LENGTH - 8)} (copy)`);
-  });
-
-  it('does not split an emoji in half', () => {
-    const title = `${'a'.repeat(MAX_TITLE_LENGTH - 8)}😀${'b'.repeat(10)}`;
-
-    // The emoji's first half would have been the last character kept; neither half is.
-    expect(copyTitle(title)).toBe(`${'a'.repeat(MAX_TITLE_LENGTH - 8)} (copy)`);
   });
 });

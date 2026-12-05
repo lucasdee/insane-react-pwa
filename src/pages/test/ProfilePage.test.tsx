@@ -50,10 +50,10 @@ describe('ProfilePage', () => {
     expect(valueOf('User ID')).toHaveTextContent(testUser.uuid);
   });
 
-  it('links to the user’s memos', () => {
+  it('links to the user’s items', () => {
     renderProfile(testUser);
 
-    expect(screen.getByRole('link', { name: 'My memos' })).toHaveAttribute('href', '/memos');
+    expect(screen.getByRole('link', { name: 'My items' })).toHaveAttribute('href', '/items');
   });
 
   it('picks the theme, starting from the system theme, and remembers it', async () => {

@@ -8,12 +8,12 @@ import { API_URL } from '../../config';
 
 describe('buildUrl', () => {
   it('prefixes the API URL', () => {
-    expect(buildUrl('/memos')).toBe(`${API_URL}/memos`);
+    expect(buildUrl('/items')).toBe(`${API_URL}/items`);
   });
 
   it('repeats array values and leaves out undefined ones', () => {
-    expect(buildUrl('/memos', { tags: ['a', 'b'], match: 'any', skip: undefined, limit: 5 })).toBe(
-      `${API_URL}/memos?tags=a&tags=b&match=any&limit=5`,
+    expect(buildUrl('/items', { ids: ['a', 'b'], sort: 'new', skip: undefined, limit: 5 })).toBe(
+      `${API_URL}/items?ids=a&ids=b&sort=new&limit=5`,
     );
   });
 

@@ -1,5 +1,5 @@
 // Deletes the test users (usernames starting with e2e_) that stopped runs left behind, with
-// their memos, through the API at E2E_API_URL (default http://localhost:3000). That API must
+// their items, through the API at E2E_API_URL (default http://localhost:3000). That API must
 // be running, with RATE_LIMIT_ENABLED=false when there are many: every user costs a login.
 //
 //   npm run test:e2e:cleanup

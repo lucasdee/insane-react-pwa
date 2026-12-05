@@ -117,8 +117,7 @@ export const test = base.extend<Fixtures>({
       return user;
     });
     // Also when the test failed: the test database keeps no users behind. A user the test
-    // never registered, or deleted itself, is skipped. One at a time: deleting accounts that
-    // share memos at the same moment is a race no test here is about.
+    // never registered, or deleted itself, is skipped.
     for (const user of users) await deleteAccount(request, user);
   },
 

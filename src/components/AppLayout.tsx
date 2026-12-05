@@ -8,7 +8,7 @@ import { UnsavedChangesContext } from '../hooks/unsavedChangesContext';
 
 const navLinks = [
   { to: '/profile', label: 'Profile' },
-  { to: '/memos', label: 'Memos' },
+  { to: '/items', label: 'Items' },
 ];
 
 /**

@@ -10,11 +10,11 @@ const HomePage: FC = () => {
   return (
     <CenteredCard title='insane-react-pwa'>
       <Typography color='text.secondary' sx={{ mb: 3 }}>
-        Store &amp; share notes, lists, links and others!
+        Keep your items in one place, on every device.
       </Typography>
       <Stack spacing={2}>
         {signedOutBy === 'deleted' && (
-          <Alert severity='info'>Your account and your memos have been deleted.</Alert>
+          <Alert severity='info'>Your account and your items have been deleted.</Alert>
         )}
         <Button component={RouterLink} to='/login' variant='contained' size='large'>
           Log in

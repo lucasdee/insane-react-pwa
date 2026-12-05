@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { AppRoutes } from '../../App';
 import { server } from '../../test/server';
-import { api, mockApi } from '../../test/handlers';
+import { api, mockApi, seedItem } from '../../test/handlers';
 import { renderWithProviders } from '../../test/renderWithProviders';
-import { readMemoDraft, saveMemoDraft } from '../../utils/memoDrafts';
 
 const renderSignedIn = async () => {
   mockApi.session = true;
@@ -20,19 +19,19 @@ describe('AppLayout', () => {
 
     expect(screen.getByRole('banner')).toHaveTextContent('insane-react-pwa');
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveClass('active');
-    expect(screen.getByRole('link', { name: 'Memos' })).not.toHaveClass('active');
+    expect(screen.getByRole('link', { name: 'Items' })).not.toHaveClass('active');
     expect(screen.getByRole('main')).toContainElement(
       screen.getByRole('heading', { name: 'Alice Liddell' }),
     );
   });
 
-  it('navigates to the memos', async () => {
+  it('navigates to the items', async () => {
     const { user } = await renderSignedIn();
 
-    await user.click(screen.getByRole('link', { name: 'Memos' }));
+    await user.click(screen.getByRole('link', { name: 'Items' }));
 
-    expect(await screen.findByRole('heading', { name: 'My memos' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Memos' })).toHaveClass('active');
+    expect(await screen.findByRole('heading', { name: 'My items' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Items' })).toHaveClass('active');
   });
 
   it('logs out and returns to the home screen', async () => {
@@ -45,21 +44,37 @@ describe('AppLayout', () => {
     expect(mockApi.session).toBe(false);
   });
 
-  it('removes the user’s kept memo drafts from this device on logout', async () => {
-    const draft = {
-      values: { title: 'Mine', content: '', tags: [] },
-      base: { title: '', content: '', tags: [] },
-      savedAt: '2026-12-03T10:00:00.000Z',
+  describe('with unsaved changes in a form', () => {
+    const renderEditing = async () => {
+      mockApi.session = true;
+      const item = seedItem({ title: 'Groceries' });
+      const result = renderWithProviders(<AppRoutes />, { route: `/items/${item.uuid}` });
+      await result.user.type(await screen.findByLabelText('Title'), ' and more');
+      return result;
     };
-    saveMemoDraft(mockApi.user.uuid, null, draft);
-    saveMemoDraft('someone-else', null, draft);
-    const { user } = await renderSignedIn();
 
-    await user.click(screen.getByRole('button', { name: 'Log out' }));
+    it('asks before logging out, and keeps the changes on Keep editing', async () => {
+      const { user } = await renderEditing();
 
-    expect(await screen.findByRole('link', { name: 'Register' })).toBeInTheDocument();
-    expect(readMemoDraft(mockApi.user.uuid, null)).toBeNull();
-    expect(readMemoDraft('someone-else', null)).toEqual(draft);
+      await user.click(screen.getByRole('button', { name: 'Log out' }));
+      const dialog = screen.getByRole('dialog', { name: 'Discard unsaved changes?' });
+      await user.click(within(dialog).getByRole('button', { name: 'Keep editing' }));
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(screen.getByLabelText('Title')).toHaveValue('Groceries and more');
+      expect(mockApi.session).toBe(true);
+    });
+
+    it('logs out after the changes are discarded', async () => {
+      const { user } = await renderEditing();
+
+      await user.click(screen.getByRole('button', { name: 'Log out' }));
+      await user.click(screen.getByRole('button', { name: 'Discard and log out' }));
+
+      expect(await screen.findByRole('link', { name: 'Register' })).toBeInTheDocument();
+      expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/);
+      expect(mockApi.session).toBe(false);
+    });
   });
 
   it('returns to the home screen even when the logout request fails', async () => {

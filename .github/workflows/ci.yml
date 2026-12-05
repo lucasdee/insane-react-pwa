@@ -98,7 +98,7 @@ jobs:
         image: mariadb:11.4
         env:
           MARIADB_ROOT_PASSWORD: e2e
-          MARIADB_DATABASE: memotag_e2e
+          MARIADB_DATABASE: app_e2e
         ports:
           - 3306:3306
         options: >-
@@ -119,11 +119,11 @@ jobs:
       JWT_REFRESH_TOKEN_EXPIRES_IN_DAYS: '7'
       DATABASE_USER: root
       DATABASE_PASSWORD: e2e
-      DATABASE_NAME: memotag_e2e
+      DATABASE_NAME: app_e2e
       DATABASE_HOST: 127.0.0.1
       DATABASE_PORT: '3306'
       # Required by the API's config, but only `prisma migrate dev` uses it.
-      SHADOW_DATABASE_NAME: memotag_e2e_shadow
+      SHADOW_DATABASE_NAME: app_e2e_shadow
       ACCESS_LOG_ENABLED: 'false'
       # The tests register many users from one IP. playwright.config.ts sets this too.
       RATE_LIMIT_ENABLED: 'false'

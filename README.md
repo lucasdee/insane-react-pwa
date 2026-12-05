@@ -1,6 +1,6 @@
 # insane-react-pwa
 
-A React + TypeScript + Vite PWA with Material UI, the frontend of [insane-node-rest-api](https://github.com/lucasdee/insane-node-rest-api): users register, log in, see their profile, and create, share and tag memos.
+A React + TypeScript + Vite PWA template with Material UI, the frontend of the [insane-node-rest-api](https://github.com/lucasdee/insane-node-rest-api) template: users register, log in, see their profile, and manage their own items, a minimal example to replace with your own domain.
 
 Author: lucasdee
 
@@ -44,16 +44,11 @@ npm run format:check
 
 - Home screen, registration, login and a profile page, with routes only signed-in users can open
 - Themes, picked on the profile page: System (the browser's light or dark, and the default; it follows the system when that changes), Light, Dark and Extra dark (pure black for OLED screens, with surfaces set apart by thin borders instead of a lighter tint). The choice is remembered on the device (in `localStorage`), and `index.html` applies it before the app loads, so a dark theme doesn't flash white
-- Account deletion from the profile page, after confirming with your password: it deletes the memos you wrote, the assignments you made, and your access to memos shared with you, then signs you out
-- Memos: list the memos assigned to you, each showing whether you wrote it or who did, create memos, open a memo from its title (or "Read more" on a card whose content is cut off) to read it in full on its own page, open its editor (`/memos/<uuid>/edit`) to change its title, content and tags, delete memos (after confirming), and assign memos to other users (searched by name). Each memo's page, and its editor, show who it is shared with, with their role and who assigned them, and let you remove assignees (after confirming) or leave the memo. What you can do with a memo depends on whether you wrote it and on your role on it: its author can edit and delete it, its ADMINs can edit and delete it, assign any role and remove anyone, its MODs can edit it, assign USERs and remove USERs, its USERs can read it, and are sent from the editor's address to the memo's page. Anyone can leave a memo except its author, who can't be removed, and anyone can remove assignments they made if their role is at least as high as the assignee's
-- Unsaved changes: leaving the new-memo page or a memo's editor with changes that aren't saved (by Cancel, a link, or the browser's Back and Forward) asks first whether to keep editing or discard them; reloading or closing the tab gets the browser's own prompt, and Log out asks too ("Discard and log out"). Saving, deleting the memo or leaving it doesn't ask
-- Autosaved drafts: while a memo form (new or edit) has unsaved changes, they are kept on the device as you type, in `localStorage`, per user and memo. They survive a reload, a closed tab or an expired session: the next time the form opens (after logging in again, if the session ended), it starts from them, says so, and offers "Discard them". Saving, discarding or undoing the changes, or leaving the form within the app, removes the draft; logging out or deleting the account removes all of the user's drafts from the device
-- Edits of a memo someone changed meanwhile: an edit is saved with the memo's version it was made to, and the API refuses it (409) if the memo has another version by now. The form then keeps the changes and offers "Save mine anyway" (saving them over the newest version), "Load their version" (dropping them) or "Save as a new memo" (keeping both; the new memo is titled "… (copy)", shortened if needed to stay within 128 characters). It says the same before saving when a refetch shows a newer version, or when a restored draft was made to an older one
-- A memo that fails to refresh stays on screen with a warning (and Retry), so an open edit isn't lost
-- Changes that can't be saved to their memo any more (it was deleted or unshared, or the user's role no longer allows editing it) stay in the form with saving disabled, and can be saved as a new memo instead. The same goes for a kept draft of such a memo; only someone without changes is sent to the memo's page
+- Account deletion from the profile page, after confirming with your password: it deletes your items and sessions, then signs you out
+- Items, a minimal example of data that belongs to one user: a list, newest first, and an editor (`/items/new`, `/items/<uuid>`) to create, change and delete them (after confirming). Someone else's item and a missing one get the same message, as the API answers 403 for both
+- Unsaved changes: leaving the new-item page or an item's editor with changes that aren't saved (by Cancel, a link, or the browser's Back and Forward) asks first whether to keep editing or discard them; reloading or closing the tab gets the browser's own prompt, and Log out asks too ("Discard and log out"). Saving or deleting the item doesn't ask. A save that fails, for example while offline, keeps the changes in the form
 - React + TypeScript powered by Vite
 - Material UI (MUI) for UI components
-- Memo content in markdown (CommonMark with GitHub's tables, strikethrough and task lists), written and shown with [Milkdown](https://milkdown.dev): the editor has a formatting toolbar and markdown shortcuts (`# `, `- `, `**bold**`, Ctrl+B), and memo cards show a preview of the first lines, faded out with a "Read more" link when there is more. The editor can switch to the markdown source, shown with line numbers and syntax colours in [CodeMirror](https://codemirror.net), which keep a contrast of at least 4.5:1 for text and 3:1 for the dimmed markup and line numbers in every theme; the last mode chosen is remembered on the device. Milkdown loads in its own chunk the first time a memo is shown, and CodeMirror in another the first time the markdown source is opened
 - Progressive Web App support via `vite-plugin-pwa`
 - Service worker registration and runtime caching
 - Custom install prompt UI, and an offline notice shown over the current page, which keeps the page and any unsaved changes
@@ -79,8 +74,8 @@ API_TYPES_SRC=/path/to/api.ts npm run types:sync # from another checkout
 
 - Service worker registration: `src/main.tsx` (uses `virtual:pwa-register`).
 - Install prompt: `src/components/InstallPrompt.tsx` implements a custom UI using the `beforeinstallprompt` event.
-- Offline notice: `src/hooks/useOnlineStatus.ts` follows the browser's `online`/`offline` events, and `App.tsx` shows `src/components/Offline.tsx` over the page while offline. The page stays mounted, so unsaved changes (such as an open memo edit) survive the connection dropping; saving while offline shows a "Cannot reach the server" error and keeps the form.
-- Icons & manifest: `public/logo192.png`, `public/logo512.png`, and the PWA manifest are configured in `vite.config.ts` (via `VitePWA`).
+- Offline notice: `src/hooks/useOnlineStatus.ts` follows the browser's `online`/`offline` events, and `App.tsx` shows `src/components/Offline.tsx` over the page while offline. The page stays mounted, so unsaved changes (such as an open item edit) survive the connection dropping; saving while offline shows a "Cannot reach the server" error and keeps the form.
+- Icons & manifest: the PWA manifest is configured in `vite.config.ts` (via `VitePWA`). `public/logo.svg` (also the favicon), `public/logo192.png` and `public/logo512.png` are placeholders to replace with your own icon. `logo512.png` is also the maskable icon, so keep what matters inside its central 80%.
 
 Open DevTools → Application to inspect the registered service worker and cached resources.
 
@@ -100,7 +95,7 @@ The two are different hosts of one site, so the browser still sends the refresh-
 
 `dist/.htaccess` (copied from `public/.htaccess`) needs `mod_rewrite` and `AllowOverride FileInfo`, both usual on shared hosting:
 
-- Page URLs such as `/memos/<uuid>` exist only in the app, so any path that isn't a file answers with `index.html` and the router shows the page: links, reloads and shared links all work. A missing file in `assets/` stays a 404.
+- Page URLs such as `/items/<uuid>` exist only in the app, so any path that isn't a file answers with `index.html` and the router shows the page: links, reloads and shared links all work. A missing file in `assets/` stays a 404.
 - `index.html` and `sw.js` are sent with `Cache-Control: no-cache`, so browsers check them on every visit and a new release reaches users. The files in `assets/` have a hash in their names and can be cached.
 
 The app must be at the root of its domain: under a subfolder it would also need Vite's `base` and the router's `basename`.
@@ -112,17 +107,15 @@ The app must be at the root of its domain: under a subfolder it would also need 
 - `index.html` — app entry, with a script that applies the stored theme before the app loads
 - `src/main.tsx` — app bootstrap (theme, React Query, a data router so pages can block navigation, auth) and SW registration
 - `src/App.tsx` — routes
-- `src/hooks/useUnsavedChangesGuard.ts`, `src/components/UnsavedChangesDialog.tsx` — asking before leaving a form with unsaved changes; `src/hooks/unsavedChangesContext.ts` lets the app bar's Log out ask too; `src/utils/memoDrafts.ts` keeps the memo forms' unsaved changes as drafts
+- `src/hooks/useUnsavedChangesGuard.ts`, `src/components/UnsavedChangesDialog.tsx` — asking before leaving a form with unsaved changes; `src/hooks/unsavedChangesContext.ts` lets the app bar's Log out ask too
 - `src/api/` — API client, session handling and generated types
 - `src/theme/` — the theme preference (`ThemePreferenceProvider`, `useThemePreference`), stored in `localStorage`, and the MUI themes it picks from (`createAppTheme`)
 - `src/components/ThemeSwitch.tsx` — the theme switch on the profile page
 - `src/auth/` — auth state (`AuthProvider`, `useAuth`) and route guards
-- `src/pages/` — home, login, register, profile, memo list, new memo, memo (read-only) and memo editor pages
-- `src/components/memos/` — memo card, tag input, user search, assignee list, and the assign, delete and remove-assignee dialogs
-- `src/components/markdown/` — the markdown editor and viewer for memo content (Milkdown, and CodeMirror for the markdown source, both loaded lazily)
-- `src/hooks/useMemos.ts`, `src/hooks/useUserSearch.ts` — React Query hooks for memos, tags and users
-- `src/utils/permissions.ts` — what each role on a memo allows
-- `src/utils/validation.ts` — form and tag checks mirroring the API's rules
+- `src/pages/` — home, login, register, profile, item list and item editor pages
+- `src/hooks/useItems.ts`, `src/api/items.ts` — React Query hooks and API calls for items
+- `src/hooks/useNotice.tsx` — the message shown after a save or delete, passed in the location state
+- `src/utils/validation.ts` — form checks mirroring the API's rules
 - `src/components/InstallPrompt.tsx` — custom PWA install UI
 - `src/components/Offline.tsx` — offline notice, shown over the page
 - `src/hooks/useOnlineStatus.ts` — online/offline hook
@@ -131,7 +124,7 @@ The app must be at the root of its domain: under a subfolder it would also need 
 
 ## Testing
 
-Unit tests are powered by Vitest, React Testing Library and user-event. They live in `test/` folders next to the code; setup is in `src/setupTests.ts`. Requests go to an [MSW](https://mswjs.io) server (`src/test/server.ts`) whose handlers in `src/test/handlers.ts` behave like the API, so no backend is needed; override them per test with `server.use(...)`. `renderWithProviders` (`src/test/renderWithProviders.tsx`) renders with the theme provider, React Query, a router and the auth provider. jsdom has no `matchMedia`, so the system theme is light in tests unless one stubs it with `stubSystemColorScheme` (`src/test/matchMedia.ts`). jsdom can't type into the Milkdown editor, so page tests swap it for a textarea with `vi.mock(..., () => import('…/test/MarkdownEditorStub'))`; the tests in `src/components/markdown/test/` cover the real editor. Coverage must stay at 90% or more.
+Unit tests are powered by Vitest, React Testing Library and user-event. They live in `test/` folders next to the code; setup is in `src/setupTests.ts`. Requests go to an [MSW](https://mswjs.io) server (`src/test/server.ts`) whose handlers in `src/test/handlers.ts` behave like the API, so no backend is needed; override them per test with `server.use(...)`. `renderWithProviders` (`src/test/renderWithProviders.tsx`) renders with the theme provider, React Query, a router and the auth provider. jsdom has no `matchMedia`, so the system theme is light in tests unless one stubs it with `stubSystemColorScheme` (`src/test/matchMedia.ts`). Coverage must stay at 90% or more.
 
 ```bash
 npm run test
@@ -160,7 +153,7 @@ npm run test:e2e:cleanup     # deletes test users a stopped run left behind (see
 
 - Playwright starts the API (`npm run dev` in `API_DIR`, with `RATE_LIMIT_ENABLED=false`) and this app's dev server on port 5173. With `npm run test:e2e`, it uses servers that are already running, so start an API you run yourself with `RATE_LIMIT_ENABLED=false`, or the per-IP limits on register and login stop the tests. `npm run test:e2e:local` always starts its own API, and stops if port 3000 is taken.
 - Every test registers its own users, named `e2e_…`, through the API, and deletes them afterwards, one at a time, even when it fails. Their passwords follow from their usernames, so run the tests against a test database only.
-- Only a run that is stopped halfway (Ctrl+C, a crash) leaves users behind, and only in the database of `npm run test:e2e`. `npm run test:e2e:cleanup` (`e2e/cleanup.ts`) deletes them, with their memos, through the API at `E2E_API_URL`. Start that API first, with `RATE_LIMIT_ENABLED=false`, since every user costs a login. It lists the `e2e_` users it can't sign in as, such as ones made before passwords followed from usernames.
+- Only a run that is stopped halfway (Ctrl+C, a crash) leaves users behind, and only in the database of `npm run test:e2e`. `npm run test:e2e:cleanup` (`e2e/cleanup.ts`) deletes them, with their items, through the API at `E2E_API_URL`. Start that API first, with `RATE_LIMIT_ENABLED=false`, since every user costs a login. It lists the `e2e_` users it can't sign in as, such as ones made before passwords followed from usernames.
 - A test also fails on browser problems its assertions don't check: console errors, uncaught exceptions, failed requests, and API responses of 400 and above. Tests allow the ones they expect with `errors.allow(...)` (see `e2e/fixtures.ts`).
 - Fixtures (`e2e/fixtures.ts`): `newUser` (a unique user, for tests that register through the UI), `createUser` (registered through the API), `pageFor(user)` (a page in its own browser context, signed in through the API), and `errors`.
 - CI: the `e2e` job in `.github/workflows/ci.yml` runs the suite on every push to `main` and every pull request, once the `check` job (lint, build, unit tests) has passed. It checks out insane-node-rest-api's `main` next to this repo, builds it, migrates a throwaway MariaDB, and uploads the HTML report and traces when a test fails.

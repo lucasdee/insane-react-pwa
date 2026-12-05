@@ -8,7 +8,7 @@ services:
     image: mariadb:11.4
     environment:
       MARIADB_ROOT_PASSWORD: e2e
-      MARIADB_DATABASE: memotag_e2e
+      MARIADB_DATABASE: app_e2e
     ports:
       # Only on this machine: the root password is no secret.
       - '127.0.0.1:${E2E_DB_PORT:-3307}:3306'
