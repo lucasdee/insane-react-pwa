@@ -1,0 +1,260 @@
+import { describe, expect, it } from 'vitest';
+import {
+  MAX_TAGS,
+  hasErrors,
+  normalizeTags,
+  validateContent,
+  validateMemo,
+  validateTag,
+  validateTags,
+  validateTitle,
+  copyTitle,
+  MAX_TITLE_LENGTH,
+  validateDisplayName,
+  validateEmail,
+  validateLogin,
+  validatePassword,
+  validateRegister,
+  validateUsername,
+} from '../validation';
+
+describe('validateUsername', () => {
+  it.each([
+    ['ab', 'Please provide a username that is at least 3 characters long'],
+    ['a'.repeat(65), 'Please provide a username that is at most 64 characters long'],
+    ['abc', undefined],
+    ['a'.repeat(64), undefined],
+  ])('%s -> %s', (username, message) => {
+    expect(validateUsername(username)).toBe(message);
+  });
+});
+
+describe('validateUsername after Unicode NFC, like the API', () => {
+  it.each([
+    // 4 characters as typed: 'éé' in NFC.
+    ['e and a combining accent, twice', 'e\u0301e\u0301', 'at least 3'],
+    // 33 characters as typed: DEVANAGARI LETTER QA becomes two code points in NFC.
+    ['33 letters QA', '\u0958'.repeat(33), 'at most 64'],
+  ])('rejects %s', (_label, username, limit) => {
+    expect(validateUsername(username)).toBe(
+      `Please provide a username that is ${limit} characters long`,
+    );
+  });
+
+  it('accepts 3 characters that NFC composes from 4', () => {
+    expect(validateUsername('abe\u0301')).toBeUndefined();
+  });
+});
+
+describe('validatePassword', () => {
+  it.each([
+    ['12345', 'Please provide a password that is at least 6 characters long'],
+    ['a'.repeat(73), 'Please provide a password that is at most 72 characters long'],
+    ['123456', undefined],
+    ['a'.repeat(72), undefined],
+  ])('%s -> %s', (password, message) => {
+    expect(validatePassword(password)).toBe(message);
+  });
+
+  it('rejects passwords over 72 bytes even within 72 characters', () => {
+    // "ą" takes 2 bytes in UTF-8: 40 characters, 80 bytes.
+    expect(validatePassword('ą'.repeat(40))).toMatch(/at most 72 bytes/);
+    expect(validatePassword('ą'.repeat(36))).toBeUndefined();
+  });
+});
+
+describe('validateEmail', () => {
+  it.each([
+    ['', 'Please provide a valid email address'],
+    ['alice', 'Please provide a valid email address'],
+    ['alice@example', 'Please provide a valid email address'],
+    [
+      `${'a'.repeat(120)}@example.com`,
+      'Please provide an email address that is at most 128 characters long',
+    ],
+    ['alice@example.com', undefined],
+  ])('%s -> %s', (email, message) => {
+    expect(validateEmail(email)).toBe(message);
+  });
+
+  describe('counts the address as the API stores it, lowercased in NFC', () => {
+    const domain = '@example.com';
+    const at128 = (first: string) =>
+      first + 'a'.repeat(128 - domain.length - first.length) + domain;
+
+    it('rejects 128 characters that lowercasing makes 129', () => {
+      // 'İ' (U+0130) lowercases to 'i' plus a combining dot.
+      const email = at128('İ');
+      expect(email).toHaveLength(128);
+
+      expect(validateEmail(email)).toBe(
+        'Please provide an email address that is at most 128 characters long',
+      );
+    });
+
+    it('accepts 128 characters in uppercase', () => {
+      expect(validateEmail(at128('A'))).toBeUndefined();
+    });
+
+    it('accepts 129 characters that NFC composes into 128', () => {
+      // 'e' plus a combining acute accent becomes one 'é'.
+      const email = 'é' + at128('').slice(1);
+      expect(email).toHaveLength(129);
+
+      expect(validateEmail(email)).toBeUndefined();
+    });
+  });
+});
+
+describe('validateDisplayName', () => {
+  it('allows an empty name and up to 64 characters', () => {
+    expect(validateDisplayName('')).toBeUndefined();
+    expect(validateDisplayName('a'.repeat(64))).toBeUndefined();
+    expect(validateDisplayName('a'.repeat(65))).toBe(
+      'Please provide a display name that is at most 64 characters long',
+    );
+  });
+});
+
+describe('validateLogin', () => {
+  it('only requires both fields', () => {
+    expect(validateLogin({ username: '', password: '' })).toEqual({
+      username: 'Please enter your username',
+      password: 'Please enter your password',
+    });
+    expect(validateLogin({ username: 'a', password: 'b' })).toEqual({});
+  });
+});
+
+describe('validateRegister', () => {
+  const valid = {
+    username: 'alice',
+    email: 'alice@example.com',
+    displayName: '',
+    password: 'secret123',
+    confirmPassword: 'secret123',
+  };
+
+  it('accepts valid values', () => {
+    expect(validateRegister(valid)).toEqual({});
+  });
+
+  it('reports every invalid field', () => {
+    expect(
+      validateRegister({
+        username: 'a',
+        email: 'nope',
+        displayName: 'x'.repeat(65),
+        password: '123',
+        confirmPassword: '1234',
+      }),
+    ).toEqual({
+      username: expect.stringMatching(/at least 3/),
+      email: 'Please provide a valid email address',
+      displayName: expect.stringMatching(/at most 64/),
+      password: expect.stringMatching(/at least 6/),
+      confirmPassword: 'The passwords do not match',
+    });
+  });
+});
+
+describe('hasErrors', () => {
+  it('is true when any field has an error', () => {
+    expect(hasErrors({})).toBe(false);
+    expect(hasErrors({ username: 'x' })).toBe(true);
+  });
+});
+
+describe('normalizeTags', () => {
+  it('trims, lowercases and de-duplicates, dropping empty tags', () => {
+    expect(normalizeTags([' Home ', 'home', 'WORK', '', '  '])).toEqual(['home', 'work']);
+  });
+});
+
+describe('validateTag', () => {
+  it.each(['a', 'home', 'to-do', 'v1_2', 'A'.repeat(32)])('accepts %s', (tag) => {
+    expect(validateTag(tag)).toBeUndefined();
+  });
+
+  it.each(['', '-start', '_start', 'has space', 'ąę', 'a'.repeat(33)])('rejects "%s"', (tag) => {
+    expect(validateTag(tag)).toMatch(/^Tags may only contain/);
+  });
+});
+
+describe('validateTags', () => {
+  it(`allows up to ${MAX_TAGS} valid tags`, () => {
+    expect(validateTags([])).toBeUndefined();
+    expect(validateTags(Array.from({ length: MAX_TAGS }, (_, i) => `t${i}`))).toBeUndefined();
+  });
+
+  it('rejects too many tags or an invalid one', () => {
+    expect(validateTags(Array.from({ length: MAX_TAGS + 1 }, (_, i) => `t${i}`))).toBe(
+      'Please provide at most 10 tags',
+    );
+    expect(validateTags(['ok', 'not ok'])).toMatch(/^Tags may only contain/);
+  });
+});
+
+describe('validateTitle and validateContent', () => {
+  it.each([
+    ['ab', 'Please provide a title that is at least 3 characters long'],
+    ['  ab  ', 'Please provide a title that is at least 3 characters long'],
+    ['a'.repeat(129), 'Please provide a title that is at most 128 characters long'],
+    ['abc', undefined],
+    ['a'.repeat(128), undefined],
+  ])('title %s -> %s', (title, message) => {
+    expect(validateTitle(title)).toBe(message);
+  });
+
+  it.each([
+    ['ab', 'Please provide content that is at least 3 characters long'],
+    ['a'.repeat(10001), 'Please provide content that is at most 10000 characters long'],
+    ['abc', undefined],
+    ['a'.repeat(10000), undefined],
+  ])('content of length %#', (content, message) => {
+    expect(validateContent(content)).toBe(message);
+  });
+});
+
+describe('validateMemo', () => {
+  it('reports each invalid field', () => {
+    expect(validateMemo({ title: 'Plan', content: 'Things to do', tags: ['home'] })).toEqual({});
+    expect(validateMemo({ title: '', content: '', tags: ['bad tag'] })).toEqual({
+      title: expect.stringMatching(/title/),
+      content: expect.stringMatching(/content/),
+      tags: expect.stringMatching(/^Tags may only contain/),
+    });
+  });
+});
+
+describe('copyTitle', () => {
+  it('adds “(copy)” to the trimmed title', () => {
+    expect(copyTitle('  Groceries ')).toBe('Groceries (copy)');
+  });
+
+  it('shortens a title that leaves no room, staying within the limit', () => {
+    const copy = copyTitle('a'.repeat(MAX_TITLE_LENGTH));
+
+    expect(copy).toBe(`${'a'.repeat(MAX_TITLE_LENGTH - 7)} (copy)`);
+    expect(validateTitle(copy)).toBeUndefined();
+  });
+
+  it('keeps a title that just fits whole', () => {
+    const title = 'a'.repeat(MAX_TITLE_LENGTH - 7);
+
+    expect(copyTitle(title)).toBe(`${title} (copy)`);
+  });
+
+  it('drops a space left at the end by shortening', () => {
+    const title = `${'a'.repeat(MAX_TITLE_LENGTH - 8)} ${'b'.repeat(10)}`;
+
+    expect(copyTitle(title)).toBe(`${'a'.repeat(MAX_TITLE_LENGTH - 8)} (copy)`);
+  });
+
+  it('does not split an emoji in half', () => {
+    const title = `${'a'.repeat(MAX_TITLE_LENGTH - 8)}😀${'b'.repeat(10)}`;
+
+    // The emoji's first half would have been the last character kept; neither half is.
+    expect(copyTitle(title)).toBe(`${'a'.repeat(MAX_TITLE_LENGTH - 8)} (copy)`);
+  });
+});

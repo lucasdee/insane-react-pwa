@@ -1,0 +1,29 @@
+import { afterAll, afterEach, beforeAll } from 'vitest';
+import { cleanup, configure } from '@testing-library/react';
+// Registers the jest-dom matchers on Vitest's `expect` and adds their types.
+import '@testing-library/jest-dom/vitest';
+import { server } from './test/server';
+import { resetMockApi } from './test/handlers';
+import { tokenStore } from './api/tokenStore';
+import { installDomPolyfills } from './test/domPolyfills';
+
+installDomPolyfills();
+
+// Memos load Milkdown (and CodeMirror) lazily, and the first import in a test file can
+// take seconds under coverage with every worker busy, past the 1 s that findBy and
+// waitFor wait by default.
+configure({ asyncUtilTimeout: 5000 });
+
+// Every request must hit a handler: an unexpected call fails the test.
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+
+afterEach(() => {
+  cleanup();
+  server.resetHandlers();
+  resetMockApi();
+  tokenStore.clear();
+  // The markdown editor remembers its mode there, and the app its theme.
+  localStorage.clear();
+});
+
+afterAll(() => server.close());

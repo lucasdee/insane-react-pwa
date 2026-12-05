@@ -1,0 +1,121 @@
+import type { APIRequestContext } from '@playwright/test';
+import type {
+  AuthResponse,
+  Memo,
+  MemoCreateRequest,
+  MemoUpdateRequest,
+  RegisterRequest,
+  Role,
+  User,
+} from '../../src/api/types';
+import type { RegisteredUser, TestUser } from './users';
+
+/** Base URL of insane-node-rest-api, without a trailing slash. */
+export const API_URL = (process.env.E2E_API_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
+
+/**
+ * Sent with every call here. Node closes a kept-alive connection after 5 idle seconds, and a
+ * request that goes out on it just then fails with ECONNRESET: browsers retry those, but
+ * Playwright's API client doesn't. A test's setup and its cleanup are often that far apart.
+ */
+const NEW_CONNECTION = { Connection: 'close' };
+
+/** Thrown when the API answers a setup or cleanup call with an unexpected status. */
+const failed = async (what: string, response: Awaited<ReturnType<APIRequestContext['get']>>) =>
+  new Error(`${what}: ${response.status()} ${await response.text()}`);
+
+/** Registers the user through the API. */
+export const register = async (request: APIRequestContext, user: TestUser): Promise<User> => {
+  const data: RegisterRequest = {
+    username: user.username,
+    email: user.email,
+    password: user.password,
+    displayName: user.displayName ?? undefined,
+  };
+  const response = await request.post(`${API_URL}/auth/register`, {
+    headers: NEW_CONNECTION,
+    data,
+  });
+  if (!response.ok()) throw await failed(`Registering ${user.username}`, response);
+  return (await response.json()) as User;
+};
+
+/**
+ * Logs the user in. With a browser context's `request`, the refresh-token cookie lands in
+ * that context, so the app restores the session when a page in it loads. Returns null
+ * when the API rejects the credentials (for example because the user is gone).
+ */
+export const login = async (
+  request: APIRequestContext,
+  user: TestUser,
+): Promise<AuthResponse | null> => {
+  const response = await request.post(`${API_URL}/auth/login`, {
+    headers: NEW_CONNECTION,
+    data: { username: user.username, password: user.password },
+  });
+  if (response.status() === 401) return null;
+  if (!response.ok()) throw await failed(`Logging in ${user.username}`, response);
+  return (await response.json()) as AuthResponse;
+};
+
+/** Deletes the user's account. Returns false if it was already gone. */
+export const deleteAccount = async (request: APIRequestContext, user: TestUser) => {
+  const auth = await login(request, user);
+  if (!auth) return false;
+  const response = await request.delete(`${API_URL}/users/me`, {
+    headers: { ...NEW_CONNECTION, Authorization: `Bearer ${auth.accessToken}` },
+    data: { password: user.password },
+  });
+  if (response.status() === 404) return false;
+  if (!response.ok()) throw await failed(`Deleting ${user.username}`, response);
+  return true;
+};
+
+/**
+ * Calls the API as the user, to set up what a test needs but doesn't test, such as memos
+ * that already exist. Logs in once.
+ */
+export const apiAs = async (request: APIRequestContext, user: TestUser) => {
+  const auth = await login(request, user);
+  if (!auth) throw new Error(`Could not log in ${user.username}`);
+  const headers = { ...NEW_CONNECTION, Authorization: `Bearer ${auth.accessToken}` };
+
+  const post = async <T>(path: string, data: unknown, what: string): Promise<T> => {
+    const response = await request.post(`${API_URL}${path}`, { headers, data });
+    if (!response.ok()) throw await failed(what, response);
+    return (await response.json()) as T;
+  };
+
+  return {
+    /** Creates a memo; the user is its author. */
+    createMemo: (memo: MemoCreateRequest) =>
+      post<Memo>('/memos/create', memo, `Creating "${memo.title}"`),
+    /** Edits the memo, as someone else would while a test has it open. */
+    updateMemo: async (memo: Memo, changes: MemoUpdateRequest) => {
+      const response = await request.patch(`${API_URL}/memos/${memo.uuid}`, {
+        headers,
+        data: changes,
+      });
+      if (!response.ok()) throw await failed(`Editing "${memo.title}"`, response);
+      return (await response.json()) as Memo;
+    },
+    /** Removes a user's assignment to the memo, e.g. before assigning them another role. */
+    removeAssignment: async (memo: Memo, assignee: RegisteredUser) => {
+      const response = await request.delete(
+        `${API_URL}/memos/${memo.uuid}/assignments/${assignee.uuid}`,
+        { headers },
+      );
+      if (!response.ok()) {
+        throw await failed(`Removing ${assignee.username} from "${memo.title}"`, response);
+      }
+    },
+    /** Assigns the memo to another user with the role. */
+    assign: async (memo: Memo, assignee: RegisteredUser, role: Role) => {
+      await post(
+        '/memos/assign',
+        { memoUuid: memo.uuid, userUuid: assignee.uuid, role },
+        `Assigning "${memo.title}" to ${assignee.username}`,
+      );
+    },
+  };
+};

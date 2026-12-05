@@ -1,0 +1,8 @@
+node_modules
+dist
+build
+public
+README.md
+src/api/generated
+playwright-report
+test-results
