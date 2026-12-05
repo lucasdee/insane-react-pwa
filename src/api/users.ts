@@ -8,8 +8,8 @@ export const searchUsers = (query: UserSearchQuery = {}, signal?: AbortSignal) =
   authFetch<UserSummary[]>('/users', { query, signal });
 
 /**
- * Deletes the signed-in user's account after checking their password, with the memos
- * they wrote and every assignment they made or have. A wrong password is a 403.
+ * Deletes the signed-in user's account after checking their password, with their items
+ * and sessions. A wrong password is a 403.
  */
 export const deleteMe = (password: string) =>
   authFetch<void>('/users/me', {

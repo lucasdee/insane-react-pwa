@@ -49,9 +49,8 @@ const DeleteAccountConfirm: FC<Pick<Props, 'onClose'>> = ({ onClose }) => {
           <DialogContentText component='div'>
             This deletes, for good:
             <ul>
-              <li>the memos you wrote, for everyone they are shared with,</li>
-              <li>the shares you made of other users’ memos,</li>
-              <li>your access to the memos others shared with you.</li>
+              <li>your items,</li>
+              <li>your sessions on every device.</li>
             </ul>
             This can’t be undone.
           </DialogContentText>

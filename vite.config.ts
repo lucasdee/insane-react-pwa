@@ -40,7 +40,7 @@ export default defineConfig({
       manifest: {
         name: 'insane-react-pwa',
         short_name: 'insane-pwa',
-        description: 'Store & share notes, lists, links and others!',
+        description: 'Keep your items in one place, on every device.',
         theme_color: '#000000',
         background_color: '#000000',
         display: 'fullscreen',
@@ -58,7 +58,6 @@ export default defineConfig({
     setupFiles: './src/setupTests.ts',
     // e2e/ holds the Playwright tests (npm run test:e2e).
     exclude: [...configDefaults.exclude, 'e2e/**'],
-    css: true,
     coverage: {
       include: ['src/**/*.{ts,tsx}'], // Include all TypeScript and TSX files
       exclude: [

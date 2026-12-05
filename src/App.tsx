@@ -10,10 +10,8 @@ import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ProfilePage from './pages/ProfilePage';
-import MemosPage from './pages/MemosPage';
-import CreateMemoPage from './pages/CreateMemoPage';
-import MemoPage from './pages/MemoPage';
-import MemoEditorPage from './pages/MemoEditorPage';
+import ItemsPage from './pages/ItemsPage';
+import ItemEditorPage from './pages/ItemEditorPage';
 
 export const AppRoutes: FC = () => (
   <Routes>
@@ -25,10 +23,9 @@ export const AppRoutes: FC = () => (
     <Route element={<RequireAuth />}>
       <Route element={<AppLayout />}>
         <Route path='profile' element={<ProfilePage />} />
-        <Route path='memos' element={<MemosPage />} />
-        <Route path='memos/new' element={<CreateMemoPage />} />
-        <Route path='memos/:memoUuid' element={<MemoPage />} />
-        <Route path='memos/:memoUuid/edit' element={<MemoEditorPage />} />
+        <Route path='items' element={<ItemsPage />} />
+        <Route path='items/new' element={<ItemEditorPage />} />
+        <Route path='items/:itemUuid' element={<ItemEditorPage />} />
       </Route>
     </Route>
     <Route path='*' element={<Navigate to='/' replace />} />
@@ -39,7 +36,7 @@ const App: FC = () => {
   const isOnline = useOnlineStatus();
 
   // The offline notice is shown over the routes, never instead of them: unmounting the
-  // routes would throw away the state of the open page, such as unsaved memo changes.
+  // routes would throw away the state of the open page, such as unsaved changes in a form.
   return (
     <>
       <AppRoutes />

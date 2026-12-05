@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Snackbar } from '@mui/material';
 
-/** Location state another page can pass to show a message, e.g. after saving a memo. */
+/** Location state another page can pass to show a message, e.g. after saving an item. */
 export type NoticeState = { notice?: string };
 
 /**
@@ -24,7 +24,7 @@ export const useNotice = () => {
 
   // Take over a message passed in and drop it from the history entry right away, so it
   // doesn't come back on reload or Back. Done here, not when the message closes: a
-  // navigation then could undo one the user started meanwhile, e.g. to "New memo".
+  // navigation then could undo one the user started meanwhile, e.g. to "New item".
   useEffect(() => {
     if (stateNotice) navigate(location.pathname, { replace: true, state: null });
   }, [stateNotice, location.pathname, navigate]);

@@ -106,14 +106,14 @@ describe('AuthProvider', () => {
     mockApi.session = true;
     const { user, queryClient } = renderConsumer();
     await waitForStatus('authenticated');
-    queryClient.setQueryData(['memos'], ['cached']);
+    queryClient.setQueryData(['items'], ['cached']);
 
     await user.click(screen.getByRole('button', { name: 'logout' }));
 
     await waitForStatus('anonymous');
     expect(screen.getByText('signed out by: logout')).toBeInTheDocument();
     expect(mockApi.session).toBe(false);
-    expect(queryClient.getQueryData(['memos'])).toBeUndefined();
+    expect(queryClient.getQueryData(['items'])).toBeUndefined();
     expect(tokenStore.get()).toBeNull();
   });
 
@@ -133,14 +133,14 @@ describe('AuthProvider', () => {
     mockApi.session = true;
     const { user, queryClient } = renderConsumer();
     await waitForStatus('authenticated');
-    queryClient.setQueryData(['memos'], ['cached']);
+    queryClient.setQueryData(['items'], ['cached']);
 
     await user.click(screen.getByRole('button', { name: 'delete account' }));
 
     await waitForStatus('anonymous');
     expect(screen.getByText('signed out by: deleted')).toBeInTheDocument();
     expect(mockApi.accountDeleted).toBe(true);
-    expect(queryClient.getQueryData(['memos'])).toBeUndefined();
+    expect(queryClient.getQueryData(['items'])).toBeUndefined();
     expect(tokenStore.get()).toBeNull();
   });
 
@@ -160,13 +160,13 @@ describe('AuthProvider', () => {
     mockApi.session = true;
     const { queryClient } = renderConsumer();
     await waitForStatus('authenticated');
-    queryClient.setQueryData(['memos'], ['cached']);
+    queryClient.setQueryData(['items'], ['cached']);
 
     act(() => expireSession());
 
     await waitForStatus('anonymous');
     expect(screen.getByText('signed out by: expired')).toBeInTheDocument();
-    expect(queryClient.getQueryData(['memos'])).toBeUndefined();
+    expect(queryClient.getQueryData(['items'])).toBeUndefined();
   });
 
   it('ignores the restore result after unmounting', async () => {

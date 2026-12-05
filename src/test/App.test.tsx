@@ -2,13 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, within } from '@testing-library/react';
 import App from '../App';
 import useOnlineStatus from '../hooks/useOnlineStatus';
-import { TEST_PASSWORD, mockApi, seedMemo } from './handlers';
+import { TEST_PASSWORD, mockApi, seedItem } from './handlers';
 import { expireSession } from '../api/session';
 import { renderWithProviders } from './renderWithProviders';
 
 vi.mock('../hooks/useOnlineStatus', () => ({ default: vi.fn(() => true) }));
-// jsdom can't type into Milkdown; the markdown tests cover the real editor.
-vi.mock('../components/markdown/MarkdownEditor', () => import('./MarkdownEditorStub'));
 
 const location = () => screen.getByTestId('location');
 
@@ -26,16 +24,16 @@ describe('App', () => {
     expect(await screen.findByRole('link', { name: 'Log in' })).toBeInTheDocument();
   });
 
-  it('keeps unsaved memo changes while the connection drops and comes back', async () => {
+  it('keeps unsaved changes while the connection drops and comes back', async () => {
     // The real hook, so the browser's offline and online events drive it.
     const actual = await vi.importActual<typeof import('../hooks/useOnlineStatus')>(
       '../hooks/useOnlineStatus',
     );
     vi.mocked(useOnlineStatus).mockImplementation(actual.default);
     mockApi.session = true;
-    const entry = seedMemo({ title: 'Groceries', content: 'Milk' });
-    const { user } = renderWithProviders(<App />, { route: `/memos/${entry.memo.uuid}/edit` });
-    await screen.findByRole('heading', { name: 'Edit memo' });
+    const item = seedItem({ title: 'Groceries', content: 'Milk' });
+    const { user } = renderWithProviders(<App />, { route: `/items/${item.uuid}` });
+    await screen.findByRole('heading', { name: 'Edit item' });
     await user.type(screen.getByLabelText('Title'), ' and more');
     await user.type(screen.getByLabelText('Content'), ' and eggs');
 
@@ -109,25 +107,23 @@ describe('App', () => {
     expect(location()).toHaveTextContent('/profile');
   });
 
-  it('logs in, opens the memos, creates one and sees it in the list', async () => {
+  it('logs in, opens the items, creates one and sees it in the list', async () => {
     const { user } = renderWithProviders(<App />, { route: '/login' });
 
     await user.type(await screen.findByLabelText('Username'), 'alice');
     await user.type(screen.getByLabelText('Password'), TEST_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Log in' }));
-    await user.click(await screen.findByRole('link', { name: 'Memos' }));
-    expect(await screen.findByText('No memos yet')).toBeInTheDocument();
+    await user.click(await screen.findByRole('link', { name: 'Items' }));
+    expect(await screen.findByText('No items yet')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('link', { name: 'New memo' }));
-    await user.type(await screen.findByLabelText('Title'), 'First memo');
+    await user.click(screen.getByRole('link', { name: 'New item' }));
+    await user.type(await screen.findByLabelText('Title'), 'First item');
     await user.type(screen.getByLabelText('Content'), 'Hello there');
-    await user.type(screen.getByRole('combobox', { name: 'Tags' }), 'greeting{Enter}');
-    await user.click(screen.getByRole('button', { name: 'Create memo' }));
+    await user.click(screen.getByRole('button', { name: 'Create item' }));
 
-    const card = await screen.findByRole('article', { name: 'First memo' });
-    expect(card).toHaveTextContent('Your role: ADMIN');
-    expect(card).toHaveTextContent('greeting');
-    expect(location()).toHaveTextContent(/^\/memos$/);
+    const card = await screen.findByRole('article', { name: 'First item' });
+    expect(card).toHaveTextContent('Hello there');
+    expect(location()).toHaveTextContent(/^\/items$/);
   });
 
   it('deletes the account from the profile and returns to the home screen', async () => {
@@ -140,7 +136,7 @@ describe('App', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Delete account' }));
 
     expect(
-      await screen.findByText('Your account and your memos have been deleted.'),
+      await screen.findByText('Your account and your items have been deleted.'),
     ).toBeInTheDocument();
     expect(location()).toHaveTextContent(/^\/$/);
     expect(screen.getByRole('link', { name: 'Log in' })).toBeInTheDocument();

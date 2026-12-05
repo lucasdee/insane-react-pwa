@@ -1,6 +1,5 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { contentEditor, setEditorMode, sourceLines } from './support/memos';
 
 const WHITE = 'rgb(255, 255, 255)';
 const BLACK = 'rgb(0, 0, 0)';
@@ -40,28 +39,5 @@ test.describe('theme', () => {
     await page.reload();
     await expect(themeButton(page, 'Extra dark')).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => bodyBackground(page)).toBe(BLACK);
-  });
-
-  test('colours markdown source in each theme', async ({ createUser, pageFor }) => {
-    const page = await pageFor(await createUser('alice'));
-
-    for (const theme of ['Light', 'Dark', 'Extra dark']) {
-      await page.goto('/profile');
-      await themeButton(page, theme).click();
-      await page.goto('/memos/new');
-      await setEditorMode(page, 'Markdown');
-      await contentEditor(page).click();
-      // Replaces the previous round's text, which the form restores as a draft after page.goto.
-      await page.keyboard.press('ControlOrMeta+A');
-      await page.keyboard.type('# Plan');
-
-      const heading = sourceLines(page).first().locator('span').last();
-      await expect(heading).toHaveText(' Plan');
-      const [text, colour] = await Promise.all([
-        contentEditor(page).evaluate((element) => getComputedStyle(element).color),
-        heading.evaluate((element) => getComputedStyle(element).color),
-      ]);
-      expect(colour, theme).not.toBe(text);
-    }
   });
 });

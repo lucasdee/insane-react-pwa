@@ -1,14 +1,12 @@
 import type { APIRequestContext } from '@playwright/test';
 import type {
   AuthResponse,
-  Memo,
-  MemoCreateRequest,
-  MemoUpdateRequest,
+  Item,
+  ItemCreateRequest,
   RegisterRequest,
-  Role,
   User,
 } from '../../src/api/types';
-import type { RegisteredUser, TestUser } from './users';
+import type { TestUser } from './users';
 
 /** Base URL of insane-node-rest-api, without a trailing slash. */
 export const API_URL = (process.env.E2E_API_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
@@ -72,7 +70,7 @@ export const deleteAccount = async (request: APIRequestContext, user: TestUser) 
 };
 
 /**
- * Calls the API as the user, to set up what a test needs but doesn't test, such as memos
+ * Calls the API as the user, to set up what a test needs but doesn't test, such as items
  * that already exist. Logs in once.
  */
 export const apiAs = async (request: APIRequestContext, user: TestUser) => {
@@ -87,35 +85,7 @@ export const apiAs = async (request: APIRequestContext, user: TestUser) => {
   };
 
   return {
-    /** Creates a memo; the user is its author. */
-    createMemo: (memo: MemoCreateRequest) =>
-      post<Memo>('/memos/create', memo, `Creating "${memo.title}"`),
-    /** Edits the memo, as someone else would while a test has it open. */
-    updateMemo: async (memo: Memo, changes: MemoUpdateRequest) => {
-      const response = await request.patch(`${API_URL}/memos/${memo.uuid}`, {
-        headers,
-        data: changes,
-      });
-      if (!response.ok()) throw await failed(`Editing "${memo.title}"`, response);
-      return (await response.json()) as Memo;
-    },
-    /** Removes a user's assignment to the memo, e.g. before assigning them another role. */
-    removeAssignment: async (memo: Memo, assignee: RegisteredUser) => {
-      const response = await request.delete(
-        `${API_URL}/memos/${memo.uuid}/assignments/${assignee.uuid}`,
-        { headers },
-      );
-      if (!response.ok()) {
-        throw await failed(`Removing ${assignee.username} from "${memo.title}"`, response);
-      }
-    },
-    /** Assigns the memo to another user with the role. */
-    assign: async (memo: Memo, assignee: RegisteredUser, role: Role) => {
-      await post(
-        '/memos/assign',
-        { memoUuid: memo.uuid, userUuid: assignee.uuid, role },
-        `Assigning "${memo.title}" to ${assignee.username}`,
-      );
-    },
+    /** Creates an item; the user is its author. */
+    createItem: (item: ItemCreateRequest) => post<Item>('/items', item, `Creating "${item.title}"`),
   };
 };

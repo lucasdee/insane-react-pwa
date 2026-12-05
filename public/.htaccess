@@ -4,7 +4,7 @@
 # Save it as UTF-8 without a BOM: Apache reads a BOM as part of the first line, rejects the
 # file and answers every request with a 500.
 
-# Page URLs such as /memos/<uuid> exist only in the app: answer any path that isn't a file
+# Page URLs such as /items/<uuid> exist only in the app: answer any path that isn't a file
 # or a folder with index.html, and React Router shows the page. Files missing from assets/
 # (e.g. from an older release) stay a 404 instead of becoming a page.
 RewriteEngine On

@@ -51,8 +51,8 @@ const ProfilePage: FC = () => {
           direction='row'
           sx={{ mt: 3, justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}
         >
-          <Button component={RouterLink} to='/memos' variant='contained'>
-            My memos
+          <Button component={RouterLink} to='/items' variant='contained'>
+            My items
           </Button>
           <Button color='error' variant='outlined' onClick={() => setDeleting(true)}>
             Delete account

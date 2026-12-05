@@ -27,7 +27,7 @@ describe('HomePage', () => {
     renderHome();
 
     expect(screen.getByRole('heading', { name: 'insane-react-pwa' })).toBeInTheDocument();
-    expect(screen.getByText(/store & share notes/i)).toBeInTheDocument();
+    expect(screen.getByText(/keep your items in one place/i)).toBeInTheDocument();
   });
 
   it.each([
@@ -45,7 +45,7 @@ describe('HomePage', () => {
     renderHome('deleted');
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Your account and your memos have been deleted.',
+      'Your account and your items have been deleted.',
     );
   });
 
