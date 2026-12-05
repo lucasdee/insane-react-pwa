@@ -4,6 +4,43 @@ A React + TypeScript + Vite PWA template with Material UI, the frontend of the [
 
 Author: lucasdee
 
+## Start a project from this template
+
+This repository is a GitHub template, made to be used with [insane-node-rest-api](https://github.com/lucasdee/insane-node-rest-api), its backend; start your API from that template first. Below, `myapp-api` and `myapp-pwa` stand for your two repositories, checked out next to each other.
+
+1. Create your repository from the template (or use **Use this template** on GitHub), then install:
+
+   ```bash
+   gh repo create myapp-pwa --template lucasdee/insane-react-pwa --public --clone
+   cd myapp-pwa
+   npm install
+   ```
+
+2. Point it at your API:
+   - `.github/workflows/ci.yml`: in both the `api-types` and `e2e` jobs, `repository: lucasdee/insane-node-rest-api` becomes your API's repository, and the folder names `insane-node-rest-api` and `insane-react-pwa` in `path`, `working-directory` and `cache-dependency-path` become yours. The checkout has no token, so your API's repository must be public, or add a `token` to it.
+   - The default API folder `../insane-node-rest-api` in `scripts/sync-api-types.mjs`, `scripts/e2e-local.mjs` and `playwright.config.ts` (or set `API_TYPES_SRC` and `API_DIR`).
+   - Then `npm run types:sync` copies your API's types.
+
+3. Rename the app:
+   - `name`, `description` and `author` in `package.json`, then `npm install` to update `package-lock.json`.
+   - The name users see: the `<title>` in `index.html`, the manifest's `name`, `short_name`, `description` and colours in `vite.config.ts`, the app bar in `src/components/AppLayout.tsx`, the title and tagline in `src/pages/HomePage.tsx`, and the tests that expect them (`AppLayout.test.tsx`, `HomePage.test.tsx`).
+   - `REFRESH_LOCK` in `src/api/session.ts`, before your first deploy. After that, keep its name: tabs on the old and the new build must share the lock, or both refresh at once, the API sees a refresh token used twice, and it ends the login.
+   - The end-to-end database in `e2e/compose.yml`: its compose project `name`, and its port 3307 if another project on your machine uses it (change the default there and in `scripts/e2e-local.mjs`, or set `E2E_DB_PORT`).
+   - The icons in `public/`: `logo.svg` (also the favicon), `logo192.png` and `logo512.png`. `logo512.png` is the maskable icon, so keep what matters inside its central 80%.
+   - This README, `CLAUDE.md`, the comments and messages that name the API, and the copyright holder in `LICENSE`.
+
+   Afterwards, `git grep -n insane` finds nothing.
+
+4. Optionally, create `.env` from `.env.example` to set `VITE_API_URL` (see [Connecting to the API](#connecting-to-the-api)).
+
+5. Replace the items example with your own domain, after doing so in the API:
+   - `src/api/items.ts`, `src/hooks/useItems.ts`, `src/pages/ItemsPage.tsx` and `src/pages/ItemEditorPage.tsx`, the routes in `src/App.tsx`, the app bar link in `AppLayout.tsx` and the one on `ProfilePage.tsx`,
+   - `validateItem` in `src/utils/validation.ts`, and the item texts on the home page and in `DeleteAccountDialog.tsx`,
+   - the item handlers in `src/test/handlers.ts`, the unit tests, `e2e/items*.spec.ts`, `e2e/support/items.ts` and `apiAs(…).createItem` in `e2e/support/api.ts`,
+   - [Features](#features) and Project structure in this README, and "What this is" and the item rules in `CLAUDE.md`.
+
+   Keep the rules `CLAUDE.md` lists under "Invariants", such as the unsaved-changes guard on forms and one message for 403 and 404.
+
 ## Quick start
 
 Prerequisites: Node.js 26 and npm.
