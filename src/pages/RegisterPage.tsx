@@ -32,7 +32,7 @@ const errorsFrom = (error: unknown): FieldErrors => {
   return fieldErrors(error);
 };
 
-/** Creates the account and signs in; PublicOnly then shows the profile. */
+/** Creates the account and signs in; PublicOnly then shows the items. */
 const RegisterPage: FC = () => {
   const { register } = useAuth();
   const [values, setValues] = useState<RegisterValues>(EMPTY);

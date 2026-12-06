@@ -82,7 +82,7 @@ npm run format:check
 - Home screen, registration, login and a profile page, with routes only signed-in users can open
 - Themes, picked on the profile page: System (the browser's light or dark, and the default; it follows the system when that changes), Light, Dark and Extra dark (pure black for OLED screens, with surfaces set apart by thin borders instead of a lighter tint). The choice is remembered on the device (in `localStorage`), and `index.html` applies it before the app loads, so a dark theme doesn't flash white
 - Account deletion from the profile page, after confirming with your password: it deletes your items and sessions, then signs you out
-- Items, a minimal example of data that belongs to one user: a list, newest first, and an editor (`/items/new`, `/items/<uuid>`) to create, change and delete them (after confirming). Someone else's item and a missing one get the same message, as the API answers 403 for both
+- Items, a minimal example of data that belongs to one user: a list, newest first, where users land after logging in or registering, and an editor (`/items/new`, `/items/<uuid>`) to create, change and delete them (after confirming). Someone else's item and a missing one get the same message, as the API answers 403 for both
 - Unsaved changes: leaving the new-item page or an item's editor with changes that aren't saved (by Cancel, a link, or the browser's Back and Forward) asks first whether to keep editing or discard them; reloading or closing the tab gets the browser's own prompt, and Log out asks too ("Discard and log out"). Saving or deleting the item doesn't ask. A save that fails, for example while offline, keeps the changes in the form
 - React + TypeScript powered by Vite
 - Material UI (MUI) for UI components

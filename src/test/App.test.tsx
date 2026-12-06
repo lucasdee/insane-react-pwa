@@ -57,7 +57,7 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: 'Register' })).toBeInTheDocument();
   });
 
-  it('shows the profile by default after logging in from the home screen', async () => {
+  it('shows the items by default after logging in from the home screen', async () => {
     const { user } = renderWithProviders(<App />);
 
     await user.click(await screen.findByRole('link', { name: 'Log in' }));
@@ -65,16 +65,16 @@ describe('App', () => {
     await user.type(screen.getByLabelText('Password'), TEST_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Log in' }));
 
-    expect(await screen.findByRole('heading', { name: 'Alice Liddell' })).toBeInTheDocument();
-    expect(location()).toHaveTextContent('/profile');
+    expect(await screen.findByRole('heading', { name: 'My items' })).toBeInTheDocument();
+    expect(location()).toHaveTextContent(/^\/items$/);
   });
 
-  it('sends a signed-in user from the home screen to their profile', async () => {
+  it('sends a signed-in user from the home screen to their items', async () => {
     mockApi.session = true;
     renderWithProviders(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'Alice Liddell' })).toBeInTheDocument();
-    expect(location()).toHaveTextContent('/profile');
+    expect(await screen.findByRole('heading', { name: 'My items' })).toBeInTheDocument();
+    expect(location()).toHaveTextContent(/^\/items$/);
   });
 
   it('asks an anonymous visitor of a protected page to log in, then shows that page', async () => {
@@ -107,13 +107,12 @@ describe('App', () => {
     expect(location()).toHaveTextContent('/profile');
   });
 
-  it('logs in, opens the items, creates one and sees it in the list', async () => {
+  it('logs in to the items, creates one and sees it in the list', async () => {
     const { user } = renderWithProviders(<App />, { route: '/login' });
 
     await user.type(await screen.findByLabelText('Username'), 'alice');
     await user.type(screen.getByLabelText('Password'), TEST_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Log in' }));
-    await user.click(await screen.findByRole('link', { name: 'Items' }));
     expect(await screen.findByText('No items yet')).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: 'New item' }));

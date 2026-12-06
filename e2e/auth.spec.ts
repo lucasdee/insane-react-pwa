@@ -6,6 +6,16 @@ import { shownName, type TestUser } from './support/users';
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { name, exact: true });
 
+/** Waits for the item list, where users land after logging in or registering. */
+const expectItems = async (page: Page) => {
+  await expect(heading(page, 'My items')).toBeVisible();
+  await expect(page).toHaveURL(/\/items$/);
+};
+
+/** Opens the profile from the app bar. */
+const openProfile = (page: Page) =>
+  page.getByRole('banner').getByRole('link', { name: 'Profile' }).click();
+
 /** Waits for the profile page of the user. */
 const expectProfile = async (page: Page, user: TestUser) => {
   await expect(heading(page, shownName(user))).toBeVisible();
@@ -41,7 +51,10 @@ test.describe('signed out', () => {
 });
 
 test.describe('registration', () => {
-  test('registering shows the new profile', async ({ page, newUser }) => {
+  test('registering opens the items, and the profile shows the new account', async ({
+    page,
+    newUser,
+  }) => {
     const user = newUser('alice');
 
     await page.goto('/');
@@ -49,6 +62,8 @@ test.describe('registration', () => {
     await expect(heading(page, 'Register')).toBeVisible();
     await fillRegisterForm(page, user);
 
+    await expectItems(page);
+    await openProfile(page);
     await expectProfile(page, user);
     await expect(page.getByText(`@${user.username}`)).toBeVisible();
     await expect(page.getByText(user.email)).toBeVisible();
@@ -61,6 +76,8 @@ test.describe('registration', () => {
     await page.goto('/register');
     await fillRegisterForm(page, user);
 
+    await expectItems(page);
+    await openProfile(page);
     await expectProfile(page, user);
   });
 
@@ -106,7 +123,7 @@ test.describe('session', () => {
 
     await page.goto('/login');
     await fillLoginForm(page, user.username, user.password);
-    await expectProfile(page, user);
+    await expectItems(page);
 
     const cookie = await refreshCookie(context);
     expect(cookie, 'no refreshToken cookie').toBeDefined();
