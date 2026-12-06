@@ -155,6 +155,7 @@ The app must be at the root of its domain: under a subfolder it would also need 
 - `src/utils/validation.ts` — form checks mirroring the API's rules
 - `src/components/InstallPrompt.tsx` — custom PWA install UI
 - `src/components/Offline.tsx` — offline notice, shown over the page
+- `src/components/LoadingSpinner.tsx`, `src/components/LoadError.tsx` — a page's loading spinner, and the error with Retry when its data can't be loaded
 - `src/hooks/useOnlineStatus.ts` — online/offline hook
 - `e2e/`, `playwright.config.ts` — end-to-end tests with Playwright; `scripts/e2e-local.mjs` runs them against a database in Docker
 - `public/` — static assets and PWA icons; `public/.htaccess` — Apache/LiteSpeed settings for the built app (see [Deploying](#deploying))

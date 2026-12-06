@@ -1,13 +1,10 @@
 import { useId, type FC } from 'react';
 import { Link as RouterLink } from 'react-router';
 import {
-  Alert,
-  Box,
   Button,
   Card,
   CardActionArea,
   CardContent,
-  CircularProgress,
   Container,
   Paper,
   Stack,
@@ -16,7 +13,8 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import { useItemsQuery } from '../hooks/useItems';
 import { useNotice } from '../hooks/useNotice';
-import { errorMessage } from '../api/errors';
+import LoadingSpinner from '../components/LoadingSpinner';
+import LoadError from '../components/LoadError';
 import { formatDateTime } from '../utils/format';
 import type { Item } from '../api/types';
 
@@ -36,23 +34,15 @@ const ItemsPage: FC = () => {
         </Button>
       </Stack>
 
-      {isPending && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-          <CircularProgress aria-label='Loading items' />
-        </Box>
-      )}
+      {isPending && <LoadingSpinner label='Loading items' />}
 
       {isError && (
-        <Alert
-          severity='error'
-          action={
-            <Button color='inherit' size='small' onClick={() => refetch()} loading={isRefetching}>
-              Retry
-            </Button>
-          }
-        >
-          Could not load your items. {errorMessage(error)}
-        </Alert>
+        <LoadError
+          message='Could not load your items.'
+          error={error}
+          onRetry={() => void refetch()}
+          retrying={isRefetching}
+        />
       )}
 
       {items?.length === 0 && (

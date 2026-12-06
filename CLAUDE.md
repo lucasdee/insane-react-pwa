@@ -39,7 +39,8 @@ src/
                          auth.ts / items.ts / users.ts (one function per endpoint), types.ts, generated/api.ts
   auth/                  AuthProvider, useAuth, RequireAuth, PublicOnly
   pages/                 one component per route
-  components/            AppLayout (app bar, Log out), dialogs, InstallPrompt, Offline, ThemeSwitch
+  components/            AppLayout (app bar, Log out), dialogs, InstallPrompt, Offline, ThemeSwitch,
+                         LoadingSpinner and LoadError (a page's loading and failed states)
   hooks/                 useItems (queries + mutations), useUnsavedChangesGuard, useNotice, …
   theme/                 theme preference (localStorage) and createAppTheme (light, dark, extraDark)
   utils/                 validation.ts, format.ts

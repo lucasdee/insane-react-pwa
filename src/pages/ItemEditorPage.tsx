@@ -2,9 +2,7 @@ import { useState, type FC, type FormEvent } from 'react';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router';
 import {
   Alert,
-  Box,
   Button,
-  CircularProgress,
   Container,
   Dialog,
   DialogActions,
@@ -18,6 +16,8 @@ import {
 } from '@mui/material';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import UnsavedChangesDialog from '../components/UnsavedChangesDialog';
+import LoadingSpinner from '../components/LoadingSpinner';
+import LoadError from '../components/LoadError';
 import { useCreateItem, useDeleteItem, useItemQuery, useUpdateItem } from '../hooks/useItems';
 import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard';
 import { errorMessage, fieldErrors, hasStatus } from '../api/errors';
@@ -48,29 +48,19 @@ const ItemEditorPage: FC = () => {
 const ItemLoader: FC<{ itemUuid: string }> = ({ itemUuid }) => {
   const { data: item, isPending, error, refetch, isRefetching } = useItemQuery(itemUuid);
 
-  if (isPending) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-        <CircularProgress aria-label='Loading item' />
-      </Box>
-    );
-  }
+  if (isPending) return <LoadingSpinner label='Loading item' />;
 
   if (!item) {
     // The API answers 403 for missing items too, so it doesn't reveal which exist.
     return hasStatus(error, 403, 404) ? (
       <Alert severity='warning'>This item doesn’t exist, or you don’t have access to it.</Alert>
     ) : (
-      <Alert
-        severity='error'
-        action={
-          <Button color='inherit' size='small' onClick={() => refetch()} loading={isRefetching}>
-            Retry
-          </Button>
-        }
-      >
-        Could not load the item. {errorMessage(error)}
-      </Alert>
+      <LoadError
+        message='Could not load the item.'
+        error={error}
+        onRetry={() => void refetch()}
+        retrying={isRefetching}
+      />
     );
   }
 
@@ -88,13 +78,13 @@ const ItemEditor: FC<{ item?: Item }> = ({ item }) => {
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState<FieldErrors<keyof ItemValues>>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   // Compared as they would be saved, so added spaces alone don't count as changes.
   const dirty =
     values.title.trim() !== initial.title.trim() ||
     values.content.trim() !== initial.content.trim();
   const guard = useUnsavedChangesGuard(dirty);
+  const saving = createItem.isPending || updateItem.isPending;
 
   /** Returns to the list after a save or delete, which needs no asking. */
   const leave = (notice: string) => {
@@ -116,7 +106,6 @@ const ItemEditor: FC<{ item?: Item }> = ({ item }) => {
     if (hasErrors(invalid)) return;
 
     const checked = { title: values.title.trim(), content: values.content.trim() };
-    setSaving(true);
     try {
       if (item) {
         await updateItem.mutateAsync({ itemUuid: item.uuid, changes: checked });
@@ -130,8 +119,6 @@ const ItemEditor: FC<{ item?: Item }> = ({ item }) => {
       const invalidFields = fieldErrors(error);
       setErrors(invalidFields);
       if (!hasErrors(invalidFields)) setFormError(errorMessage(error));
-    } finally {
-      setSaving(false);
     }
   };
 
