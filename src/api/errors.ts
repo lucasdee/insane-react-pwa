@@ -23,7 +23,7 @@ export const hasStatus = (error: unknown, ...statuses: number[]): error is ApiEr
 /**
  * The field messages of a 422 response, keyed by top-level field name: `body.username`
  * and `username` both become `username`, and an invalid list item such as
- * `body.tags.$1` becomes `tags`. The first message for a field wins.
+ * `body.emails.$1` becomes `emails`. The first message for a field wins.
  */
 export const fieldErrors = (error: unknown): Record<string, string> => {
   if (!isApiError(error) || !error.details) return {};

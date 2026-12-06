@@ -1,13 +1,13 @@
 import { API_URL } from '../config';
 import { ApiError, type ValidationDetail } from './errors';
 
-export type QueryValue = string | number | boolean | undefined | (string | number)[];
+export type QueryValue = string | number | boolean | undefined;
 
 export type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   /** Sent as JSON. */
   body?: unknown;
-  /** Arrays are repeated (`?tags=a&tags=b`); undefined values are left out. */
+  /** Query parameters; undefined values are left out. */
   query?: Record<string, QueryValue>;
   headers?: Record<string, string>;
   signal?: AbortSignal;
@@ -16,8 +16,7 @@ export type RequestOptions = {
 export const buildUrl = (path: string, query?: Record<string, QueryValue>): string => {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query ?? {})) {
-    if (value === undefined) continue;
-    for (const item of Array.isArray(value) ? value : [value]) params.append(key, String(item));
+    if (value !== undefined) params.append(key, String(value));
   }
   const search = params.toString();
   return `${API_URL}${path}${search ? `?${search}` : ''}`;

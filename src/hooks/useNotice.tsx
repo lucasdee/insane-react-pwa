@@ -6,21 +6,14 @@ import { Snackbar } from '@mui/material';
 export type NoticeState = { notice?: string };
 
 /**
- * A short message in a Snackbar: one passed in the location state (see `NoticeState`),
- * or one the page shows with `showNotice`. Render `snackbar` once on the page.
+ * A short message in a Snackbar, passed by another page in the location state (see
+ * `NoticeState`). Render `snackbar` once on the page.
  */
 export const useNotice = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const stateNotice = (location.state as NoticeState | null)?.notice;
   const [notice, setNotice] = useState<string | null>(stateNotice ?? null);
-  // Counts the messages shown. Keying the Snackbar by it gives each new message, even
-  // one replacing a showing message or repeating it, its own full auto-hide time.
-  const [noticeId, setNoticeId] = useState(0);
-  const showNotice = (message: string) => {
-    setNotice(message);
-    setNoticeId((id) => id + 1);
-  };
 
   // Take over a message passed in and drop it from the history entry right away, so it
   // doesn't come back on reload or Back. Done here, not when the message closes: a
@@ -36,7 +29,6 @@ export const useNotice = () => {
 
   const snackbar = (
     <Snackbar
-      key={noticeId}
       open={notice !== null}
       message={notice}
       autoHideDuration={4000}
@@ -44,5 +36,5 @@ export const useNotice = () => {
     />
   );
 
-  return { showNotice, snackbar };
+  return { snackbar };
 };

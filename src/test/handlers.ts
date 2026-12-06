@@ -9,7 +9,6 @@ import type {
   LoginRequest,
   RegisterRequest,
   User,
-  UserSummary,
 } from '../api/types';
 
 /** The full URL of an API path, for `http.get(api('/users/me'), ...)`. */
@@ -25,11 +24,6 @@ export const testUser: User = {
   role: 'USER',
   createdAt: '2026-01-15T10:00:00.000Z',
 };
-
-export const otherUsers: UserSummary[] = [
-  { uuid: '22222222-2222-4222-8222-222222222222', username: 'bob', displayName: 'Bob Builder' },
-  { uuid: '33333333-3333-4333-8333-333333333333', username: 'carol', displayName: null },
-];
 
 const MINUTE = 60_000;
 
@@ -203,18 +197,5 @@ export const handlers = [
     if (!item) return forbidden(NO_ACCESS);
     mockApi.items = mockApi.items.filter((other) => other !== item);
     return new HttpResponse(null, { status: 204 });
-  }),
-
-  http.get(api('/users'), ({ request }) => {
-    if (!isAuthorized(request)) return unauthorized();
-    const search = new URL(request.url).searchParams.get('search')?.toLowerCase() ?? '';
-    return HttpResponse.json(
-      otherUsers.filter(
-        // Like the API, both ignore case.
-        (u) =>
-          u.username.toLowerCase().includes(search) ||
-          (u.displayName ?? '').toLowerCase().includes(search),
-      ),
-    );
   }),
 ];

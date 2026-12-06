@@ -42,11 +42,11 @@ describe('fieldErrors', () => {
 
   it('reports an invalid list item under its list, keeping the first message', () => {
     const error = new ApiError(422, 'Validation failed', {
-      'body.tags.$1': { message: 'Bad tag' },
-      'body.tags': { message: 'Too many tags' },
+      'body.emails.$1': { message: 'Bad email' },
+      'body.emails': { message: 'Too many emails' },
     });
 
-    expect(fieldErrors(error)).toEqual({ tags: 'Bad tag' });
+    expect(fieldErrors(error)).toEqual({ emails: 'Bad email' });
   });
 
   it('is empty for errors without details', () => {

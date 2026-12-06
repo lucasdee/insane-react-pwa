@@ -99,7 +99,7 @@ Data flows **page/component → hook in `hooks/` (React Query) → function in `
 
 **Unit** (`src/**/test/*.test.ts(x)`, jsdom):
 
-- Every request hits MSW (`src/test/server.ts`); an unhandled request fails the test. `src/test/handlers.ts` is a stateful fake of the API (`mockApi`, `seedItem`, `testUser`, `otherUsers`); override per test with `server.use(http.get(api('/…'), …))`. `setupTests.ts` resets it, the token store and `localStorage` after every test.
+- Every request hits MSW (`src/test/server.ts`); an unhandled request fails the test. `src/test/handlers.ts` is a stateful fake of the API (`mockApi`, `seedItem`, `testUser`); override per test with `server.use(http.get(api('/…'), …))`. `setupTests.ts` resets it, the token store and `localStorage` after every test.
 - Render with `renderWithProviders` (theme, React Query without retries, a memory data router, `AuthProvider`, and a `LocationProbe` showing the current path). Start signed in by setting `mockApi.session = true`.
 - jsdom has no `matchMedia`: use `stubSystemColorScheme` (`src/test/matchMedia.ts`).
 - Query by role and accessible name, as a user would. Coverage must stay at 90% (lines, branches, functions, statements); CI fails below it.
