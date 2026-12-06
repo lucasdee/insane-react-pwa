@@ -7,8 +7,8 @@ import { useAuth } from '../auth/useAuth';
 import { UnsavedChangesContext } from '../hooks/unsavedChangesContext';
 
 const navLinks = [
-  { to: '/profile', label: 'Profile' },
   { to: '/items', label: 'Items' },
+  { to: '/profile', label: 'Profile' },
 ];
 
 /**

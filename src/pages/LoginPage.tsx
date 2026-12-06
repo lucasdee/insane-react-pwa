@@ -6,7 +6,7 @@ import { useAuth } from '../auth/useAuth';
 import { errorMessage, fieldErrors, hasStatus } from '../api/errors';
 import { hasErrors, validateLogin, type FieldErrors, type LoginValues } from '../utils/validation';
 
-/** On success, PublicOnly takes the user where they were going, or to their profile. */
+/** On success, PublicOnly takes the user where they were going, or to their items. */
 const LoginPage: FC = () => {
   const { login, signedOutBy } = useAuth();
   const [values, setValues] = useState<LoginValues>({ username: '', password: '' });

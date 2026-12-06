@@ -41,13 +41,13 @@ describe('LoginPage', () => {
     expect(requests).toBe(0);
   });
 
-  it('logs in and shows the profile', async () => {
+  it('logs in and shows the items', async () => {
     const { user } = await renderLogin();
 
     await fillAndSubmit(user, testUser.username, TEST_PASSWORD);
 
-    expect(await screen.findByRole('heading', { name: testUser.displayName! })).toBeInTheDocument();
-    expect(screen.getByTestId('location')).toHaveTextContent('/profile');
+    expect(await screen.findByRole('heading', { name: 'My items' })).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/items');
   });
 
   it('says so when the credentials are wrong, and lets the user try again', async () => {

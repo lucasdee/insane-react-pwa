@@ -42,6 +42,12 @@ const fillAndSubmit = async (
   await user.click(screen.getByRole('button', { name: 'Create account' }));
 };
 
+/** Waits for the item list, where registering lands, then opens the profile from the app bar. */
+const openProfile = async (user: Awaited<ReturnType<typeof renderRegister>>['user']) => {
+  await screen.findByRole('heading', { name: 'My items' });
+  await user.click(screen.getByRole('link', { name: 'Profile' }));
+};
+
 /** Records the bodies posted to /auth/register, answering with `respond` if given. */
 const captureRegister = (respond?: () => Response) => {
   const bodies: RegisterRequest[] = [];
@@ -68,14 +74,14 @@ describe('RegisterPage', () => {
     expect(bodies).toHaveLength(0);
   });
 
-  it('creates the account, signs in and shows the profile', async () => {
+  it('creates the account, signs in and shows the items', async () => {
     const bodies = captureRegister();
     const { user } = await renderRegister();
 
     await fillAndSubmit(user, { ...VALID, displayName: '  New Bie  ' });
 
-    expect(await screen.findByRole('heading', { name: 'New Bie' })).toBeInTheDocument();
-    expect(screen.getByTestId('location')).toHaveTextContent('/profile');
+    expect(await screen.findByRole('heading', { name: 'My items' })).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/items');
     expect(bodies).toEqual([
       {
         username: 'newbie',
@@ -91,6 +97,7 @@ describe('RegisterPage', () => {
     const { user } = await renderRegister();
 
     await fillAndSubmit(user, { ...VALID, email: 'NewBie@Example.COM' });
+    await openProfile(user);
 
     expect(await screen.findByText('newbie@example.com')).toBeInTheDocument();
     expect(bodies[0]).toMatchObject({ email: 'NewBie@Example.COM' });
@@ -101,6 +108,7 @@ describe('RegisterPage', () => {
     const { user } = await renderRegister();
 
     await fillAndSubmit(user, VALID);
+    await openProfile(user);
 
     expect(await screen.findByRole('heading', { name: 'newbie' })).toBeInTheDocument();
     expect(bodies[0]).not.toHaveProperty('displayName');
