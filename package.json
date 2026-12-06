@@ -1,6 +1,6 @@
 {
   "name": "insane-react-pwa",
-  "description": "React + TypeScript + Vite PWA with Material UI: the frontend of insane-node-rest-api (registration, login, profile).",
+  "description": "Template for a React + TypeScript + Vite PWA with Material UI, TanStack Query and sign-in with rotating refresh tokens. The frontend of insane-node-rest-api.",
   "private": true,
   "version": "1.0.0",
   "license": "MIT",

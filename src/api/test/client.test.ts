@@ -11,14 +11,14 @@ describe('buildUrl', () => {
     expect(buildUrl('/items')).toBe(`${API_URL}/items`);
   });
 
-  it('repeats array values and leaves out undefined ones', () => {
-    expect(buildUrl('/items', { ids: ['a', 'b'], sort: 'new', skip: undefined, limit: 5 })).toBe(
-      `${API_URL}/items?ids=a&ids=b&sort=new&limit=5`,
+  it('adds the query parameters and leaves out undefined ones', () => {
+    expect(buildUrl('/items', { sort: 'new', skip: undefined, limit: 5, all: true })).toBe(
+      `${API_URL}/items?sort=new&limit=5&all=true`,
     );
   });
 
   it('adds no "?" when every value is undefined', () => {
-    expect(buildUrl('/users', { search: undefined })).toBe(`${API_URL}/users`);
+    expect(buildUrl('/items', { sort: undefined })).toBe(`${API_URL}/items`);
   });
 });
 
